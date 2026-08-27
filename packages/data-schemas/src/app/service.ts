@@ -7,6 +7,7 @@ import {
   conversationListConfigSchema,
   toolCallPreviewsConfigSchema,
   hasActiveFiltersConfig,
+  extractEnvVariable,
   getConfigDefaults,
   langfuseConfigSchema,
   skillSyncConfigSchema,
@@ -196,7 +197,17 @@ export const AppService = async (params?: {
   const availableTools = systemTools;
 
   const mcpServersConfig = config.mcpServers || null;
-  const mcpSettings = config.mcpSettings || null;
+  const mcpSettings = config.mcpSettings
+    ? {
+        ...config.mcpSettings,
+        allowedDomains: config.mcpSettings.allowedDomains?.map((entry) =>
+          extractEnvVariable(entry),
+        ),
+        allowedAddresses: config.mcpSettings.allowedAddresses?.map((entry) =>
+          typeof entry === 'string' ? extractEnvVariable(entry) : entry,
+        ),
+      }
+    : null;
   const mcpAppSandbox = config.mcpAppSandbox ?? configDefaults.mcpAppSandbox;
   const actions = config.actions;
   const registration = config.registration ?? configDefaults.registration;

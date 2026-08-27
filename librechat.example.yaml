@@ -689,6 +689,8 @@ actions:
 # public destination not also listed.
 # Supports wildcards: '*.example.com' matches 'api.example.com', 'staging.example.com', etc.
 # Supports protocol/port restrictions: 'https://api.example.com:8443' restricts to specific protocol/port.
+# Entries support `${ENV_VAR}` substitution, so the domain can come from the
+# environment instead of being hardcoded (e.g. per-deployment hosts).
 # mcpSettings:
 #   # New MCP Apps require explicit opt-in. If omitted, legacy inline HTML remains enabled;
 #   # false disables both MCP Apps and legacy inline HTML.
@@ -700,6 +702,7 @@ actions:
 #     - '*.example.com'           # Wildcard subdomain
 #     - 'https://secure.api.com'  # Protocol-restricted
 #     - 'http://internal:8080'    # Protocol and port restricted
+#     - '${MCP_ALLOWED_DOMAIN}'
 #   # allowedAddresses is an SSRF exemption list (private-IP-space only).
 #   # Hostname/IP + port pairs listed here bypass the default-deny block for that
 #   # one private service; public destinations remain reachable. Useful when you
@@ -707,9 +710,12 @@ actions:
 #   # include a port (`host:port`, `private.ip:port`, or `[ipv6]:port`) and must
 #   # not be URLs, paths, CIDR ranges, bare hosts/IPs, or public IP literals.
 #   # Hostname entries trust whatever IP they resolve to on the listed port.
+#   # Entries support `${ENV_VAR}` substitution, so the address can come from
+#   # the environment instead of being hardcoded (e.g. per-deployment hosts).
 #   allowedAddresses:
 #     - 'host.docker.internal:8080'
 #     - '127.0.0.1:8080'
+#     - '${MCP_ALLOWED_ADDRESS}'
 
 # Deployment-owned MCP App sandbox settings. These cannot be overridden by role, group, or user
 # configuration. Set url to a dedicated origin routed to /api/mcp/sandbox. Defaults are shown.
@@ -1148,6 +1154,15 @@ endpoints:
   #           # subject: 'provider-specific-service-principal-subject'
   #           userId: '507f1f77bcf86cd799439011'
   #           tenantId: 'tenant-id'
+  #   # (optional) Authentication for remote agent API requests.
+  #   remoteApi:
+  #     auth:
+  #       apiKey:
+  #         enabled: false
+  #       oidc:
+  #         enabled: true
+  #         issuer: '${OPENID_ISSUER}'
+  #         audience: '${OPENID_CLIENT_ID}'
 
   # (optional) Title settings under `endpoints.all` apply to every endpoint one field at a
   # time: a field set here wins over the endpoint's own value, and a field left out keeps it.
