@@ -118,6 +118,19 @@ export function useMCPSelect({
     }
   }, [startupConfig, servers, isPinned, setIsPinned]);
 
+  /** * Handle URL Parameter & Clean Up
+   * 1. Reads ?mcp=mcp_server_name
+   * 2. Overwrites current selection to match URL.
+   * 3. Removes 'mcp' from the address bar so manual changes stick later.
+   */
+  const pendingMCPParamRef = useRef<string | null>(null);
+  const mcpSearchParam = new URLSearchParams(window.location.search).get('mcp');
+  /** URL settings cleanup can run before MCP server discovery finishes. */
+  if (mcpSearchParam !== null) {
+    pendingMCPParamRef.current = mcpSearchParam;
+  }
+  const pendingMCPParam = pendingMCPParamRef.current;
+
   /** Drop persisted selections the chat menu no longer offers. Runs on the atom
    *  itself so a selection survives with no ephemeral agent to sync from. */
   useEffect(() => {
@@ -130,6 +143,51 @@ export function useMCPSelect({
     }
   }, [canPruneSelections, mcpValues, retainedServers, setMCPValuesRaw]);
 
+  useEffect(() => {
+    // Wait for backend servers to load
+    if (configuredServers.size === 0) return;
+
+    if (pendingMCPParam !== null) {
+      // Parse URL and filter valid servers
+      const requestedServers = pendingMCPParam.split(',').map((s) => s.trim());
+      const validServers = requestedServers.filter((name) => configuredServers.has(name));
+
+      // Ignore 'current' state, replace with URL values
+      setMCPValuesRaw((current) => {
+        // If state is already identical, don't trigger a re-render
+        const isLengthSame = current.length === validServers.length;
+        const isContentSame = validServers.every((v) => current.includes(v));
+
+        if (isLengthSame && isContentSame) {
+          return current;
+        }
+
+        return validServers;
+      });
+
+      /**
+       * Write `ephemeralAgent.mcp` here too so both state layers update together.
+       * Both `mcpValuesAtomFamily('new')` (persisted to localStorage) and
+       * `ephemeralAgentByConvoId(NEW_CONVO)` (in-memory Recoil) outlive a single "open" —
+       * neither resets on an in-app close/reopen, only on a hard reload — so without this,
+       * a stale ephemeralAgent value from a *previous* open can keep re-asserting itself
+       * for a render or two after the URL value should have already won.
+       */
+      setEphemeralAgent((prev) => {
+        if (!isEqual(prev?.mcp, validServers)) {
+          return { ...(prev ?? {}), mcp: validServers };
+        }
+        return prev;
+      });
+
+      // Clean the URL after applying
+      const newUrl = new URL(window.location.href);
+      newUrl.searchParams.delete('mcp');
+      window.history.replaceState({}, '', newUrl.toString());
+      pendingMCPParamRef.current = null;
+    }
+  }, [configuredServers, setMCPValuesRaw, setEphemeralAgent, key, pendingMCPParam]);
+
   /**
    * Mirror the ephemeral agent's MCP list into this instance's atom.
    *
@@ -140,6 +198,15 @@ export function useMCPSelect({
    * pruning inside is owner-gated.
    */
   useEffect(() => {
+    /**
+     * `ephemeralAgentByConvoId` is keyed by `Constants.NEW_CONVO` for every not-yet-persisted
+     * conversation, so it can carry a stale `mcp` selection over from a *previous* new chat in
+     * the same tab. Defer to the URL-handling effect above while a `?mcp=` override is pending,
+     * regardless of which effect's async dependencies (servers query vs. URL cleanup vs.
+     * ephemeral agent hydration) happen to resolve first.
+     */
+    if (pendingMCPParam !== null) return;
+
     const mcps = ephemeralAgent?.mcp;
     if (Array.isArray(mcps) && mcps.length > 0) {
       const activeMcps = canPruneSelections ? mcps.filter((mcp) => retainedServers.has(mcp)) : mcps;
@@ -167,6 +234,7 @@ export function useMCPSelect({
     retainedServers,
     canPruneSelections,
     mcpValues,
+    pendingMCPParam,
   ]);
 
   // Write timestamp when MCP values change
