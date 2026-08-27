@@ -336,7 +336,7 @@ export default function useQueryParams({
       }
 
       let expectedValue = normalizedSettings?.[key];
-      if (key === 'endpoint' || (key === 'tools' && value != null)) {
+      if (key === 'endpoint' || key === 'customVariables' || (key === 'tools' && value != null)) {
         expectedValue = value;
       } else if (key === 'endpointType') {
         expectedValue = value ?? getEndpointField(endpointsConfig, convo.endpoint, 'type');
@@ -658,7 +658,20 @@ export default function useQueryParams({
       delete queryParams.q;
       delete queryParams.submit;
       delete queryParams[PROJECT_ID_SEARCH_PARAM];
+      // Strip custom_* params before schema validation so processValidSettings doesn't warn.
+      const customVariables: Record<string, string> = {};
+      for (const key of Object.keys(queryParams)) {
+        if (key.startsWith('custom_') && key.length > 7) {
+          customVariables[key.slice(7)] = queryParams[key];
+          delete queryParams[key];
+        }
+      }
+
       const validSettings = processValidSettings(queryParams);
+
+      if (Object.keys(customVariables).length > 0) {
+        validSettings.customVariables = customVariables;
+      }
 
       return { decodedPrompt, validSettings, shouldAutoSubmit };
     };

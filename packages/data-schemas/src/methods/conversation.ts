@@ -2957,7 +2957,7 @@ export function createConversationMethods(
       };
       await runAfterTransaction(deps?.saveSession, maintainProject);
 
-      return conversation.toObject();
+      return conversation.toObject({ flattenMaps: true });
     } catch (error) {
       if (deps?.saveSession) throw error;
       logger.error('[saveConvo] Error saving conversation', error);

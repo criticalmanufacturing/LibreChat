@@ -374,4 +374,5 @@ export interface IConversation extends Document {
   isMarkedUnread?: boolean;
   /** Read acknowledgement; epoch is the explicit unseen-reply watermark. */
   lastSeenAt?: Date;
+  customVariables?: Record<string, string>;
 }
