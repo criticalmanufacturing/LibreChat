@@ -70,6 +70,21 @@ describe('inferMimeType', () => {
     expect(inferMimeType('file.xyz', '')).toBe('');
   });
 
+  it.each(['report.rdl', 'REPORT.RDL'])(
+    'infers XML for %s and permits text attachments',
+    (name) => {
+      const mimeType = inferMimeType(name, '');
+      expect(mimeType).toBe('application/xml');
+      expect(baseFileConfig.checkType(mimeType)).toBe(true);
+      expect(baseFileConfig.checkType(mimeType, baseFileConfig.text.supportedMimeTypes)).toBe(true);
+      expect(baseFileConfig.checkType(mimeType, [/^application\/pdf$/])).toBe(false);
+    },
+  );
+
+  it('preserves a reported browser MIME type for RDL files', () => {
+    expect(inferMimeType('report.rdl', 'text/xml')).toBe('text/xml');
+  });
+
   it('should produce a type accepted by checkType after normalizing text/x-python-script', () => {
     const normalized = inferMimeType('test.py', 'text/x-python-script');
     expect(baseFileConfig.checkType(normalized)).toBe(true);
@@ -1527,6 +1542,11 @@ describe('getConfiguredMimeAccept', () => {
 
   it('returns undefined for empty array', () => {
     expect(getConfiguredMimeAccept([], ALL)).toBeUndefined();
+  });
+
+  it('includes report definitions in the XML file picker filter', () => {
+    const accept = toSet(getConfiguredMimeAccept([/^application\/xml$/], IMAGE_DOC));
+    expect(accept).toEqual(new Set(['.xml', '.rdl', 'application/xml']));
   });
 
   it('returns undefined for the built-in default supportedMimeTypes (keep provider filter)', () => {

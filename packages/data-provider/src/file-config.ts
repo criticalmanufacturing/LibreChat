@@ -399,6 +399,7 @@ export const codeTypeMapping: { [key: string]: string } = {
   parquet: 'application/x-parquet', // .parquet - Apache Parquet columnar storage
   json: 'application/json', // .json - JSON file
   xml: 'application/xml', // .xml - XML file
+  rdl: 'application/xml', // .rdl - Report Definition Language (XML)
   html: 'text/html', // .html - HTML file
   htm: 'text/html', // .htm - HTML file
   css: 'text/css', // .css - CSS file
@@ -852,7 +853,7 @@ const documentMimeExtensions: ReadonlyArray<readonly [string, readonly string[]]
   ['application/vnd.oasis.opendocument.graphics', ['.odg']],
   ['application/rtf', ['.rtf']],
   ['application/json', ['.json']],
-  ['application/xml', ['.xml']],
+  ['application/xml', ['.xml', '.rdl']],
   ['application/yaml', ['.yaml', '.yml']],
   ['application/zip', ['.zip']],
   ['application/x-zip-compressed', ['.zip']],
