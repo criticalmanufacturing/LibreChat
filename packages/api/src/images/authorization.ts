@@ -459,8 +459,7 @@ export function createImageAuthorizationMiddleware(
     next: NextFunction,
   ): Promise<void> {
     try {
-      const imagePath =
-        parseImagePath(req.originalUrl, deps.getBasePath()) ?? parseImagePath(req.originalUrl, '');
+      const imagePath = parseImagePath(req.originalUrl, deps.getBasePath());
       if (!imagePath) {
         if (options.secureImageLinks === false) {
           next();
