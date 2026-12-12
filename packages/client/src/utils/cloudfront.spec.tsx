@@ -3,10 +3,14 @@ import { fireEvent, waitFor } from '@testing-library/react';
 const mockApiBaseUrl = jest.fn(() => '');
 const mockGetTokenHeader = jest.fn(() => 'Bearer test-token');
 
-jest.mock('librechat-data-provider', () => ({
-  apiBaseUrl: () => mockApiBaseUrl(),
-  getClientLimit: () => 15000,
-}));
+jest.mock('librechat-data-provider', () => {
+  const { resolveAppUrl } =
+    jest.requireActual<typeof import('librechat-data-provider')>('librechat-data-provider');
+  return {
+    resolveAppUrl: (endpoint: string) => resolveAppUrl(endpoint, mockApiBaseUrl()),
+    getClientLimit: () => 15000,
+  };
+});
 
 import {
   isCloudFrontMediaUrl,
@@ -112,6 +116,21 @@ describe('CloudFront cookie refresh helpers', () => {
       expect.objectContaining({ method: 'POST' }),
     );
   });
+
+  it.each(['/chat/api/auth/cloudfront/refresh', 'https://cdn.example.com/refresh'])(
+    'leaves the resolved endpoint %s unchanged',
+    async (endpoint) => {
+      mockApiBaseUrl.mockReturnValue('/chat');
+      configureCloudFrontCookieRefresh({
+        cloudFront: {
+          cookieRefresh: { ...cloudFrontStartupConfig.cloudFront.cookieRefresh, endpoint },
+        },
+      });
+
+      await expect(refreshCloudFrontCookiesOnce()).resolves.toBe(true);
+      expect(fetchMock).toHaveBeenCalledWith(endpoint, expect.objectContaining({ method: 'POST' }));
+    },
+  );
 
   it('detects only the configured CloudFront domain', () => {
     expect(

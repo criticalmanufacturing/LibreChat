@@ -1,4 +1,4 @@
-import { TStartupConfig } from 'librechat-data-provider';
+import { resolveAppUrl, TStartupConfig } from 'librechat-data-provider';
 import {
   GoogleIcon,
   FacebookIcon,
@@ -91,7 +91,11 @@ function SocialLoginRender({
         oauthPath="openid"
         Icon={() =>
           startupConfig.openidImageUrl ? (
-            <img src={startupConfig.openidImageUrl} alt="OpenID Logo" className="h-5 w-5" />
+            <img
+              src={resolveAppUrl(startupConfig.openidImageUrl)}
+              alt="OpenID Logo"
+              className="h-5 w-5"
+            />
           ) : (
             <OpenIDIcon />
           )
@@ -108,7 +112,11 @@ function SocialLoginRender({
         oauthPath="saml"
         Icon={() =>
           startupConfig.samlImageUrl ? (
-            <img src={startupConfig.samlImageUrl} alt="SAML Logo" className="h-5 w-5" />
+            <img
+              src={resolveAppUrl(startupConfig.samlImageUrl)}
+              alt="SAML Logo"
+              className="h-5 w-5"
+            />
           ) : (
             <SamlIcon />
           )

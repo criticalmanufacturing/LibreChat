@@ -21,6 +21,34 @@ if (BASE_URL && BASE_URL.endsWith('/')) {
 }
 
 export const apiBaseUrl = () => BASE_URL;
+
+/**
+ * Makes a URL the app serves itself loadable under a subdirectory deployment.
+ *
+ * `<base href>` only applies to relative URLs; a root-relative one such as a stored
+ * `/images/<user>/<file>` path, `/api/...` or `/c/<id>` is requested against the origin
+ * root and 404s when the app lives at `/<base>`. Those get the base prefix. Absolute,
+ * protocol-relative, `data:`/`blob:`, relative and already-prefixed URLs are returned
+ * unchanged. Callers must know that any root-relative path belongs to LibreChat.
+ */
+export function resolveAppUrl<T extends string | null | undefined>(
+  url: T,
+  baseUrl?: string,
+): T extends string ? string : T;
+export function resolveAppUrl(
+  url: string | null | undefined,
+  baseUrl = BASE_URL,
+): string | null | undefined {
+  if (!baseUrl || !url || url[0] !== '/' || url[1] === '/' || url[1] === '\\') {
+    return url;
+  }
+  const base = baseUrl.replace(/\/+$/, '');
+  const rest = url.slice(base.length);
+  if (url.startsWith(base) && (rest === '' || '/?#'.includes(rest[0]))) {
+    return url;
+  }
+  return `${base}${url}`;
+}
 export const responseReview = (responseId: string): string =>
   `${BASE_URL}/api/agents/responses/${encodeURIComponent(responseId)}/review`;
 export const responseCancel = (responseId: string): string =>

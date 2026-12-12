@@ -225,21 +225,35 @@ describe('toAbsoluteFilePath', () => {
     ['a data URI', 'data:image/png;base64,AAAA'],
     ['a bare relative name', '5_dti.png'],
     ['an unserved root path', '/static/a.png'],
+    ['another app’s API path', '/api/ping'],
     ['an empty path', ''],
   ])('leaves %s alone', (_label, path) => {
     expect(toAbsoluteFilePath(path, base)).toBe(path);
   });
 
-  it('serves exactly the paths resolution declines to look up', () => {
-    // Both read SERVED_PATH_PATTERN. If they ever disagree, an explicitly
-    // addressed file either loses its base URL or gets swapped for another
-    // attachment sharing its basename.
-    for (const path of ['/images/user/a.png', '/api/files/x/a.png']) {
+  it.each(['/images/u/a.png', '/api/files/download/u/f', '/api/share/s/files/f'])(
+    'leaves %s unchanged when the app is served from the root',
+    (path) => {
+      expect(toAbsoluteFilePath(path, '')).toBe(path);
+    },
+  );
+
+  it('serves explicitly addressed file routes without looking up their basenames', () => {
+    for (const path of ['/images/user/a.png', '/api/files/x/a.png', '/api/skills/x/files/a.png']) {
       expect(toAbsoluteFilePath(path, base)).toBe(`${base}${path}`);
       expect(
         resolveInlineMedia(path, buildAttachmentsByName([attachment({ filename: 'a.png' })])),
       ).toBeUndefined();
     }
+  });
+
+  it('does not replace a different API route with a matching attachment', () => {
+    expect(
+      resolveInlineMedia(
+        '/api/other/a.png',
+        buildAttachmentsByName([attachment({ filename: 'a.png' })]),
+      ),
+    ).toBeUndefined();
   });
 });
 

@@ -1,5 +1,10 @@
 import { useMemo } from 'react';
-import { getEndpointField, resolveProviderId, endpointToProvider } from 'librechat-data-provider';
+import {
+  getEndpointField,
+  resolveProviderId,
+  endpointToProvider,
+  resolveAppUrl,
+} from 'librechat-data-provider';
 import type { TEndpointsConfig, EModelEndpoint, ProviderId } from 'librechat-data-provider';
 import { isImageURL } from '~/utils/icons';
 
@@ -28,7 +33,7 @@ export function resolveProviderIcon({
   const candidate = iconURL || configured;
 
   if (isImageURL(candidate)) {
-    return { provider: null, imageURL: candidate };
+    return { provider: null, imageURL: resolveAppUrl(candidate) };
   }
 
   const declared = resolveProviderId(candidate);

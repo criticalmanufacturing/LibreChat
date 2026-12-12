@@ -20,6 +20,11 @@ beforeAll(() => loadRehypeModules());
  */
 const queryClient = new QueryClient();
 
+jest.mock('librechat-data-provider', () => ({
+  ...jest.requireActual('librechat-data-provider'),
+  apiBaseUrl: () => '/GenAI',
+}));
+
 const TestProviders = ({ children }: { children: React.ReactNode }) => (
   <QueryClientProvider client={queryClient}>
     <MemoryRouter>
@@ -117,6 +122,23 @@ const LiveMarkdown = ({ content, submitting }: { content: string; submitting: bo
     <Markdown content={content} isLatestMessage={true} />
   </MessageContext.Provider>
 );
+
+it('prefixes a LibreChat file link without changing an origin-root link to another app', () => {
+  render(
+    <TestProviders>
+      <LiveMarkdown
+        content="[file](/api/files/code/download/example) [other](/api/ping)"
+        submitting={false}
+      />
+    </TestProviders>,
+  );
+
+  expect(screen.getByRole('link', { name: 'file' })).toHaveAttribute(
+    'href',
+    '/GenAI/api/files/code/download/example',
+  );
+  expect(screen.getByRole('link', { name: 'other' })).toHaveAttribute('href', '/api/ping');
+});
 
 const StreamingMarkdown = ({ content }: { content: string }) => (
   <LiveMarkdown content={content} submitting={true} />

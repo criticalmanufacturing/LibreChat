@@ -1,4 +1,4 @@
-import { AccessRoleIds, ResourceType } from 'librechat-data-provider';
+import { AccessRoleIds, ResourceType, resolveAppUrl } from 'librechat-data-provider';
 
 export interface ResourceConfig {
   resourceType: ResourceType;
@@ -18,7 +18,8 @@ export const RESOURCE_CONFIGS: Partial<Record<ResourceType, ResourceConfig>> = {
     defaultViewerRoleId: AccessRoleIds.AGENT_VIEWER,
     defaultEditorRoleId: AccessRoleIds.AGENT_EDITOR,
     defaultOwnerRoleId: AccessRoleIds.AGENT_OWNER,
-    getResourceUrl: (agentId: string) => `${window.location.origin}/c/new?agent_id=${agentId}`,
+    getResourceUrl: (agentId: string) =>
+      `${window.location.origin}${resolveAppUrl('/c/new')}?agent_id=${agentId}`,
     getResourceName: (name?: string) => (name && name !== '' ? name : 'agent'),
     getShareMessage: (name?: string) => (name && name !== '' ? name : 'agent'),
     getManageMessage: (name?: string) =>
@@ -52,7 +53,7 @@ export const RESOURCE_CONFIGS: Partial<Record<ResourceType, ResourceConfig>> = {
     defaultViewerRoleId: AccessRoleIds.REMOTE_AGENT_VIEWER,
     defaultEditorRoleId: AccessRoleIds.REMOTE_AGENT_EDITOR,
     defaultOwnerRoleId: AccessRoleIds.REMOTE_AGENT_OWNER,
-    getResourceUrl: () => `${window.location.origin}/api/v1/responses`,
+    getResourceUrl: () => `${window.location.origin}${resolveAppUrl('/api/v1/responses')}`,
     getResourceName: (name?: string) => (name && name !== '' ? `"${name}"` : 'remote agent'),
     getShareMessage: (name?: string) =>
       name && name !== '' ? `"${name}" (API Access)` : 'remote agent access',

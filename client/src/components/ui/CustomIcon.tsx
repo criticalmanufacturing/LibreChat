@@ -1,3 +1,4 @@
+import { resolveAppUrl } from 'librechat-data-provider';
 import type { CSSProperties, ReactEventHandler } from 'react';
 import useAdaptiveIcon from '~/hooks/useAdaptiveIcon';
 import { cn } from '~/utils';
@@ -18,12 +19,13 @@ interface CustomIconProps {
  * the glyph under forced-colors mode (see `style.css`).
  */
 export default function CustomIcon({
-  src,
+  src: rawSrc,
   alt = '',
   className,
   monochrome,
   onError,
 }: CustomIconProps) {
+  const src = resolveAppUrl(rawSrc);
   const { shouldTint } = useAdaptiveIcon(src, monochrome);
   const decorative = alt === '';
 
