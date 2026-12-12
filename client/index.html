@@ -264,7 +264,20 @@
           }
         }
 
+        /* Embedded in another app, the host sets the colour mode only once this document has
+         * loaded, so any canvas guessed here flashes the wrong scheme first. Paint nothing
+         * and let the host's own surface show through until the app takes over. */
+        const embedded = window.self !== window.top;
+        if (embedded) {
+          backgroundColor = 'transparent';
+        }
+
         loadingContainerStyle.innerHTML = `
+          ${
+            embedded
+              ? 'html:has(#loading-container), html:has(#loading-container) body { background-color: transparent !important; }'
+              : ''
+          }
           #loading-container {
             display: flex;
             align-items: center;
