@@ -1,3 +1,4 @@
+import { resolveAppUrl } from 'librechat-data-provider';
 import { TooltipAnchor, NewChatIcon, Button } from '@librechat/client';
 import { useShortcutAriaKey, useShortcutHint } from '~/hooks/useKeyboardShortcuts';
 import useNewChat from '~/hooks/Conversations/useNewChat';
@@ -26,7 +27,7 @@ export default function NewChat({ className }: { className?: string }) {
           className={cn('size-9 shrink-0', className)}
         >
           <a
-            href="/c/new"
+            href={resolveAppUrl('/c/new')}
             data-testid="header-new-chat-button"
             aria-label={localize('com_ui_new_chat')}
             aria-keyshortcuts={ariaKey}

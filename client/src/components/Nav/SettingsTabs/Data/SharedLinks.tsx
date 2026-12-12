@@ -2,6 +2,7 @@ import { useCallback, useState, useMemo, useRef } from 'react';
 import { Trans } from 'react-i18next';
 import { useRecoilValue } from 'recoil';
 import { Link } from 'react-router-dom';
+import { resolveAppUrl } from 'librechat-data-provider';
 import { TrashIcon, ExternalLink, MessageSquare } from 'lucide-react';
 import {
   Label,
@@ -239,7 +240,7 @@ export default function SharedLinks() {
               render={
                 <Button asChild variant="row-action" size="icon-sm">
                   <a
-                    href={`/c/${row.original.conversationId}`}
+                    href={resolveAppUrl(`/c/${row.original.conversationId}`)}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={localize('com_ui_open_source_chat_new_tab_title', {

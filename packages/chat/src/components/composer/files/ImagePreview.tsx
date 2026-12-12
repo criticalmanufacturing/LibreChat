@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Maximize2, X } from 'lucide-react';
-import { FileSources } from 'librechat-data-provider';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { cn, Button, useLocalize } from '@librechat/client';
+import { FileSources, resolveAppUrl } from 'librechat-data-provider';
 import ProgressCircle from './ProgressCircle';
 import SourceIcon from './SourceIcon';
 
@@ -76,7 +76,7 @@ const ImagePreview = ({
     return () => document.removeEventListener('keydown', onKey);
   }, [isModalOpen, handleOpenChange]);
 
-  const imageUrl = imageBase64 ?? url ?? '';
+  const imageUrl = imageBase64 ?? resolveAppUrl(url) ?? '';
 
   if (imageUrl.length === 0) {
     return null;

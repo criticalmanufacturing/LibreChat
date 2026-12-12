@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { apiBaseUrl } from 'librechat-data-provider';
 import { useQueryClient } from '@tanstack/react-query';
+import { resolveAppUrl } from 'librechat-data-provider';
 import { ExternalLink, Gitlab, RotateCw } from 'lucide-react';
 import {
   Alert,
@@ -178,7 +178,7 @@ export default function ConnectedAccounts() {
         /** With Settings closed the row cannot explain the failure, so the window it opened does,
          *  on the sign-in error page. */
         if (!mounted.current) {
-          popup.location.href = `${apiBaseUrl()}/oauth/error?error=connect_failed`;
+          popup.location.href = resolveAppUrl('/oauth/error?error=connect_failed');
           return;
         }
         popup.close();

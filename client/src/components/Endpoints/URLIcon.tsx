@@ -1,5 +1,6 @@
 import React, { memo, useState } from 'react';
 import { AlertCircle } from 'lucide-react';
+import { resolveAppUrl } from 'librechat-data-provider';
 import { pxToRem, ProviderIcon } from '@librechat/client';
 import type { ProviderId } from 'librechat-data-provider';
 
@@ -51,7 +52,7 @@ export const URLIcon = memo(
     return (
       <div className={className} style={containerStyle}>
         <img
-          src={iconURL}
+          src={resolveAppUrl(iconURL)}
           alt={altName ?? 'Icon'}
           style={imageStyle}
           className="object-cover"

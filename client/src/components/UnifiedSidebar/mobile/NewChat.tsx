@@ -1,5 +1,6 @@
 import { memo, useCallback } from 'react';
 import { SquarePen } from 'lucide-react';
+import { resolveAppUrl } from 'librechat-data-provider';
 import { Button, TooltipAnchor } from '@librechat/client';
 import { useShortcutAriaKey } from '~/hooks/useKeyboardShortcuts';
 import { useActivePanel, DEFAULT_PANEL } from '~/Providers';
@@ -60,7 +61,7 @@ function NewChat({
       render={
         <Button asChild variant="ghost" size="icon" className="h-9 w-9 shrink-0">
           <a
-            href="/c/new"
+            href={resolveAppUrl('/c/new')}
             data-testid="nav-new-chat-fab"
             aria-label={localize('com_ui_new_chat')}
             aria-keyshortcuts={newChatAriaKey}

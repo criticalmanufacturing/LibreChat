@@ -1,5 +1,6 @@
 import { ThemeSelector } from '@librechat/client';
-import { TStartupConfig } from 'librechat-data-provider';
+import { resolveAppUrl } from 'librechat-data-provider';
+import type { TStartupConfig } from 'librechat-data-provider';
 import { ErrorMessage } from '~/components/Auth/ErrorMessage';
 import { hasPublishedPolicies } from '~/utils/policies';
 import { TranslationKeys, useLocalize } from '~/hooks';
@@ -69,7 +70,7 @@ function AuthLayout({
             {localize('com_auth_error_invalid_reset_token')}{' '}
             <a
               className="text-accent-primary font-semibold hover:underline"
-              href="/forgot-password"
+              href={resolveAppUrl('/forgot-password')}
             >
               {localize('com_auth_click_here')}
             </a>{' '}

@@ -81,6 +81,9 @@ export {
   loginPage,
   registerPage,
   apiBaseUrl,
+  resolveAppUrl,
+  isAppPagePath,
+  APP_PAGE_ROOTS,
   sharedFileDownload,
   buildLoginRedirectUrl,
 } from './api-endpoints';

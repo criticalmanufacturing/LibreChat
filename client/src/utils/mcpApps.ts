@@ -1,7 +1,6 @@
 import {
   Tools,
   request,
-  apiBaseUrl,
   isMcpAppMimeType,
   MCP_APP_CSP_MAX_LENGTH,
   normalizeMCPAppCspDeclaration,
@@ -185,7 +184,7 @@ async function postMCPAppRequest<T>(
   body: Record<string, unknown>,
   signal?: AbortSignal,
 ): Promise<T> {
-  const response = await request.authenticatedFetch(`${apiBaseUrl()}${path}`, {
+  const response = await request.authenticatedFetch(path, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),

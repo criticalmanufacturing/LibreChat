@@ -20,6 +20,11 @@ beforeAll(() => loadRehypeModules());
  */
 const queryClient = new QueryClient();
 
+jest.mock('librechat-data-provider', () => ({
+  ...jest.requireActual('librechat-data-provider'),
+  apiBaseUrl: () => '/GenAI',
+}));
+
 const TestProviders = ({ children }: { children: React.ReactNode }) => (
   <QueryClientProvider client={queryClient}>
     <MemoryRouter>
@@ -117,6 +122,40 @@ const LiveMarkdown = ({ content, submitting }: { content: string; submitting: bo
     <Markdown content={content} isLatestMessage={true} />
   </MessageContext.Provider>
 );
+
+it('prefixes a LibreChat file link without changing an origin-root link to another app', () => {
+  render(
+    <TestProviders>
+      <LiveMarkdown
+        content="[file](/api/files/code/download/example) [other](/api/ping)"
+        submitting={false}
+      />
+    </TestProviders>,
+  );
+
+  expect(screen.getByRole('link', { name: 'file' })).toHaveAttribute(
+    'href',
+    '/GenAI/api/files/code/download/example',
+  );
+  expect(screen.getByRole('link', { name: 'other' })).toHaveAttribute('href', '/api/ping');
+});
+
+it('prefixes a link to an app page and leaves look-alike paths of another app alone', () => {
+  render(
+    <TestProviders>
+      <LiveMarkdown
+        content="[chat](/c/new) [login](/login?x=1) [code](/code/setup/1) [docs](/cookbook/c/new) [shared](/share)"
+        submitting={false}
+      />
+    </TestProviders>,
+  );
+
+  expect(screen.getByRole('link', { name: 'chat' })).toHaveAttribute('href', '/GenAI/c/new');
+  expect(screen.getByRole('link', { name: 'login' })).toHaveAttribute('href', '/GenAI/login?x=1');
+  expect(screen.getByRole('link', { name: 'code' })).toHaveAttribute('href', '/GenAI/code/setup/1');
+  expect(screen.getByRole('link', { name: 'docs' })).toHaveAttribute('href', '/cookbook/c/new');
+  expect(screen.getByRole('link', { name: 'shared' })).toHaveAttribute('href', '/GenAI/share');
+});
 
 const StreamingMarkdown = ({ content }: { content: string }) => (
   <LiveMarkdown content={content} submitting={true} />

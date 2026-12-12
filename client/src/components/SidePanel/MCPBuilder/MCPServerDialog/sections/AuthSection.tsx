@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Copy, CopyCheck } from 'lucide';
 import { useFormContext, useWatch } from 'react-hook-form';
-import { Permissions, PermissionTypes, TokenExchangeMethodEnum } from 'librechat-data-provider';
 import {
   Label,
   Input,
@@ -11,6 +10,12 @@ import {
   SecretInput,
   useToastContext,
 } from '@librechat/client';
+import {
+  Permissions,
+  PermissionTypes,
+  TokenExchangeMethodEnum,
+  resolveAppUrl,
+} from 'librechat-data-provider';
 import type { MCPServerFormData } from '../hooks/useMCPServerForm';
 import { AuthTypeEnum, AuthorizationTypeEnum } from '../hooks/useMCPServerForm';
 import { useLocalize, useCopyToClipboard, useHasAccess } from '~/hooks';
@@ -57,7 +62,7 @@ export default function AuthSection({ isEditMode, serverName }: AuthSectionProps
   });
 
   const redirectUri = serverName
-    ? `${window.location.origin}/api/mcp/${serverName}/oauth/callback`
+    ? `${window.location.origin}${resolveAppUrl(`/api/mcp/${serverName}/oauth/callback`)}`
     : '';
 
   const copyLink = useCopyToClipboard({ text: redirectUri });

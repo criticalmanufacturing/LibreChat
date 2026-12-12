@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
 import { useRecoilValue } from 'recoil';
+import { resolveAppUrl } from 'librechat-data-provider';
 import { UserIcon, useAvatar, pxToRem } from '@librechat/client';
 import type { IconProps } from '~/common';
 import MessageEndpointIcon from './MessageEndpointIcon';
@@ -77,7 +78,7 @@ const UserAvatar = memo(
         {resolved.type === 'image' ? (
           <img
             className="rounded-full"
-            src={resolved.src}
+            src={resolveAppUrl(resolved.src)}
             alt="avatar"
             onError={() => setResolved(markAvatarFailed(userId, resolved.src))}
           />

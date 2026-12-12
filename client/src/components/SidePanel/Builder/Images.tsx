@@ -1,3 +1,4 @@
+import { resolveAppUrl } from 'librechat-data-provider';
 import { ProgressCircle } from '@librechat/chat/components';
 
 export function NoImage() {
@@ -39,7 +40,7 @@ export const AssistantAvatar = ({
     <div>
       <div className="relative h-20 w-20 overflow-hidden rounded-full">
         <img
-          src={url}
+          src={resolveAppUrl(url)}
           className={`bg-avatar-placeholder h-full w-full rounded-full object-cover ${progress < 1 ? 'opacity-40' : 'opacity-100'}`}
           alt="GPT"
           width="80"

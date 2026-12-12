@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { createAvatar } from '@dicebear/core';
 import { initials } from '@dicebear/collection';
+import { resolveAppUrl } from 'librechat-data-provider';
 import type { TUser } from 'librechat-data-provider';
 
 const avatarCache: Record<string, string> = {};
@@ -14,7 +15,7 @@ const useAvatar = (user: TUser | undefined): string => {
     }
 
     if (user?.avatar && user?.avatar !== '') {
-      return user.avatar;
+      return resolveAppUrl(user.avatar);
     }
 
     if (avatarCache[seed]) {

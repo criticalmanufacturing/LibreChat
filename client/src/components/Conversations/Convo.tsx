@@ -7,6 +7,7 @@ import { Spinner, useToastContext, useMediaQuery } from '@librechat/client';
 import {
   Constants,
   PULL_REQUEST_BATCH_VERSION,
+  resolveAppUrl,
   supportsConversationTitleOwnership,
 } from 'librechat-data-provider';
 import type { TConversation } from 'librechat-data-provider';
@@ -268,9 +269,8 @@ function Conversation({
   const handleNavigation = (ctrlOrMetaKey: boolean) => {
     if (ctrlOrMetaKey && !isGenerating) {
       toggleNav();
-      const baseUrl = window.location.origin;
-      const path = `/c/${conversationId}`;
-      window.open(baseUrl + path, '_blank');
+      const path = resolveAppUrl(`/c/${conversationId}`);
+      window.open(new URL(path, window.location.origin).href, '_blank');
       return;
     }
 

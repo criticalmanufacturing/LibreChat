@@ -1,6 +1,5 @@
-import { apiBaseUrl } from 'librechat-data-provider';
+import { resolveAppUrl } from 'librechat-data-provider';
 
 export const buildShareLinkUrl = (shareId: string): string => {
-  const baseURL = apiBaseUrl();
-  return new URL(`${baseURL}/share/${shareId}`, window.location.origin).toString();
+  return new URL(resolveAppUrl(`/share/${shareId}`), window.location.origin).toString();
 };

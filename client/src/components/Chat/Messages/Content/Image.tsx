@@ -1,6 +1,5 @@
 import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { Skeleton } from '@librechat/client';
-import { apiBaseUrl } from 'librechat-data-provider';
 import { DialogImage } from '@librechat/chat/components';
 import { cn, toAbsoluteFilePath } from '~/utils';
 
@@ -53,7 +52,7 @@ const Image = ({
   /** Root-relative server paths (`/images/...` static, `/api/...` downloads and
    *  share routes) are resolved against the API base so they load under a
    *  subpath deployment. */
-  const absoluteImageUrl = useMemo(() => toAbsoluteFilePath(imagePath, apiBaseUrl()), [imagePath]);
+  const absoluteImageUrl = useMemo(() => toAbsoluteFilePath(imagePath), [imagePath]);
 
   const downloadImage = async () => {
     try {

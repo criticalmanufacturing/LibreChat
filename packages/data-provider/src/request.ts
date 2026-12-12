@@ -253,7 +253,7 @@ const redirectToTwoFactorSetupOnce = (tempToken: string) => {
   }
   const query = searchParams.toString();
 
-  const href = `${endpoints.apiBaseUrl()}/login/2fa/setup${query ? `?${query}` : ''}`;
+  const href = endpoints.resolveAppUrl(`/login/2fa/setup${query ? `?${query}` : ''}`);
   setAuthRedirectStartedAt();
   window.dispatchEvent(
     new CustomEvent(AUTH_REDIRECT_EVENT, { detail: { href, inDocument: !isDurable } }),
@@ -326,7 +326,7 @@ const redirectToLoginOnce = () => {
     return;
   }
 
-  const href = endpoints.apiBaseUrl() + endpoints.buildLoginRedirectUrl();
+  const href = endpoints.resolveAppUrl(endpoints.buildLoginRedirectUrl());
   setAuthRedirectStartedAt();
   window.dispatchEvent(
     new CustomEvent(AUTH_REDIRECT_EVENT, { detail: { href, inDocument: false } }),
@@ -460,6 +460,7 @@ async function _authenticatedFetch(url: string, options?: RequestInit): Promise<
     return fetch(url, options);
   }
 
+  url = endpoints.resolveAppUrl(url);
   const token = (await refreshBeforeRequest(url)) ?? getBearerToken();
   let response = await fetch(url, withAuthorization(options, token));
   if ((await redirectIfTwoFactorSetupRequired(response)) || !needsAuthRecovery(response, url)) {
@@ -501,6 +502,9 @@ if (typeof window !== 'undefined') {
   axios.defaults.withXSRFToken = false;
 
   axios.interceptors.request.use(async (config) => {
+    /** Stored file paths and attachment hrefs are root-relative (`/api/files/...`), which
+     *  `<base href>` does not cover; endpoint helpers already carry the base, so this is idempotent. */
+    config.url = endpoints.resolveAppUrl(config.url);
     const token = await refreshBeforeRequest(config.url);
     if (token) {
       setRequestAuthorizationHeader(config, token);
