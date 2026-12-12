@@ -1,4 +1,4 @@
-import { apiBaseUrl, getClientLimit } from 'librechat-data-provider';
+import { getClientLimit, resolveAppUrl } from 'librechat-data-provider';
 import type { TStartupConfig } from 'librechat-data-provider';
 
 type CloudFrontCookieRefreshConfig = NonNullable<
@@ -84,19 +84,6 @@ function dispatchImageError(img: HTMLImageElement): void {
   img.dispatchEvent(new Event('error'));
 }
 
-function getRefreshEndpoint(endpoint: string): string {
-  if (/^https?:\/\//i.test(endpoint)) {
-    return endpoint;
-  }
-
-  const baseUrl = apiBaseUrl();
-  if (!baseUrl || endpoint === baseUrl || endpoint.startsWith(`${baseUrl}/`)) {
-    return endpoint;
-  }
-
-  return `${baseUrl}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
-}
-
 async function postCloudFrontCookieRefresh(endpoint: string): Promise<boolean> {
   const authorization = getAuthorizationHeader?.();
   const headers: Record<string, string> = {
@@ -140,8 +127,7 @@ export function refreshCloudFrontCookiesOnce(): Promise<boolean> {
     return refreshPromise;
   }
 
-  const endpoint = getRefreshEndpoint(config.endpoint);
-  refreshPromise = postCloudFrontCookieRefresh(endpoint)
+  refreshPromise = postCloudFrontCookieRefresh(resolveAppUrl(config.endpoint))
     .catch(() => false)
     .finally(() => {
       refreshPromise = null;

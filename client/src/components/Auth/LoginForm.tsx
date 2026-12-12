@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { useForm } from 'react-hook-form';
 import { Turnstile } from '@marsidev/react-turnstile';
+import { resolveAppUrl } from 'librechat-data-provider';
 import {
   ThemeContext,
   SecretInput,
@@ -152,7 +153,7 @@ const LoginForm: React.FC<TLoginFormProps> = ({ onSubmit, startupConfig, error, 
         </div>
         {startupConfig.passwordResetEnabled && (
           <a
-            href="/forgot-password"
+            href={resolveAppUrl('/forgot-password')}
             className="text-accent-primary hover:text-accent-primary-hover hover:decoration-accent-primary-hover focus:text-accent-primary-hover focus:decoration-accent-primary-hover inline-flex p-1 text-sm font-medium underline decoration-transparent transition-all duration-200"
           >
             {localize('com_auth_password_forgot')}

@@ -13,6 +13,7 @@ import {
   useRehypeModules,
 } from '~/components/Chat/Messages/Content/rehype';
 import { codeNoExecution } from '~/components/Chat/Messages/Content/MarkdownComponents';
+import { toAbsoluteFilePath } from '~/utils/media';
 
 const REMARK_PLUGINS: PluggableList = [
   supersub,
@@ -111,7 +112,7 @@ function SkillMarkdownLink({
 }
 
 function skillUrlTransform(value: string): string {
-  return TEL_PROTOCOL_PATTERN.test(value) ? value : defaultUrlTransform(value);
+  return TEL_PROTOCOL_PATTERN.test(value) ? value : toAbsoluteFilePath(defaultUrlTransform(value));
 }
 
 interface SkillMarkdownRendererProps {

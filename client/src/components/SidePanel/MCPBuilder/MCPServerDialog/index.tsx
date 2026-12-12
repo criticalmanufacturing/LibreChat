@@ -6,6 +6,7 @@ import {
   ResourceType,
   PermissionBits,
   PermissionTypes,
+  resolveAppUrl,
 } from 'librechat-data-provider';
 import {
   Label,
@@ -104,7 +105,7 @@ export default function MCPServerDialog({
     !permissionsLoading;
 
   const redirectUri = createdServerId
-    ? `${window.location.origin}/api/mcp/${createdServerId}/oauth/callback`
+    ? `${window.location.origin}${resolveAppUrl(`/api/mcp/${createdServerId}/oauth/callback`)}`
     : '';
 
   const copyLink = useCopyToClipboard({ text: redirectUri });

@@ -106,6 +106,69 @@ describe('buildLoginRedirectUrl — subdirectory deployment (BASE_URL = /chat)',
   });
 });
 
+describe('resolveAppUrl', () => {
+  describe('subdirectory deployment (BASE_URL = /chat)', () => {
+    let resolveAppUrl: typeof import('../src/api-endpoints').resolveAppUrl;
+
+    beforeAll(() => {
+      resolveAppUrl = loadModuleWithBase('/chat/').resolveAppUrl;
+    });
+
+    it.each([
+      ['/images/u1/a.png', '/chat/images/u1/a.png'],
+      ['/api/files/download/u1/f1', '/chat/api/files/download/u1/f1'],
+      ['/images/u1/avatar.png?manual=true', '/chat/images/u1/avatar.png?manual=true'],
+      ['/c/new', '/chat/c/new'],
+      ['/', '/chat/'],
+      ['/chatroom/x', '/chat/chatroom/x'],
+    ])('prefixes root-relative %s', (input, expected) => {
+      expect(resolveAppUrl(input)).toBe(expected);
+    });
+
+    it.each([
+      '/chat',
+      '/chat/images/u1/a.png',
+      '/chat?x=1',
+      '/chat#top',
+      'https://cdn.example.com/a.png',
+      '//cdn.example.com/a.png',
+      '/\\evil.example.com',
+      'data:image/png;base64,AAAA',
+      'blob:http://localhost/1234',
+      'assets/logo.svg',
+      '',
+    ])('leaves %s unchanged', (input) => {
+      expect(resolveAppUrl(input)).toBe(input);
+    });
+
+    it('is idempotent', () => {
+      const once = resolveAppUrl('/images/u1/a.png');
+      expect(resolveAppUrl(once)).toBe(once);
+    });
+
+    it('passes through null and undefined', () => {
+      expect(resolveAppUrl(null)).toBeNull();
+      expect(resolveAppUrl(undefined)).toBeUndefined();
+    });
+  });
+
+  it('is a no-op at a root deployment', () => {
+    const { resolveAppUrl } = loadModuleWithBase('/');
+    expect(resolveAppUrl('/images/u1/a.png')).toBe('/images/u1/a.png');
+    expect(resolveAppUrl('/c/new')).toBe('/c/new');
+  });
+
+  it('accepts an explicit base for document redirects and media URLs', () => {
+    const { resolveAppUrl } = loadModuleWithBase('/chat/');
+    expect(resolveAppUrl('/c/new', '/GenAI/')).toBe('/GenAI/c/new');
+    expect(resolveAppUrl('/GenAI/c/new?q=1', '/GenAI/')).toBe('/GenAI/c/new?q=1');
+    expect(resolveAppUrl('/images/u1/a.png', 'https://example.com/GenAI/')).toBe(
+      'https://example.com/GenAI/images/u1/a.png',
+    );
+    expect(resolveAppUrl('/c/new', '/')).toBe('/c/new');
+  });
+});
+
 describe('buildLoginRedirectUrl — deep subdirectory (BASE_URL = /app/chat)', () => {
   let buildLoginRedirectUrl: typeof import('../src/api-endpoints').buildLoginRedirectUrl;
   let apiBaseUrl: typeof import('../src/api-endpoints').apiBaseUrl;

@@ -3,8 +3,8 @@ import { useDrop } from 'react-dnd';
 import { useRecoilValue } from 'recoil';
 import * as Ariakit from '@ariakit/react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Constants, QueryKeys } from 'librechat-data-provider';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
+import { Constants, QueryKeys, resolveAppUrl } from 'librechat-data-provider';
 import {
   ChevronDown,
   ChevronRight,
@@ -339,7 +339,7 @@ const ProjectItem = memo(
               description={localize('com_ui_new_chat_in_project', { name: project.name })}
               render={
                 <a
-                  href={projectChatPath}
+                  href={resolveAppUrl(projectChatPath)}
                   aria-label={localize('com_ui_new_chat_in_project', { name: project.name })}
                   className={rowActionClasses({ visible: isMenuOpen })}
                   onClick={startChat}

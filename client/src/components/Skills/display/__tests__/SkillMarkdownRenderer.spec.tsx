@@ -3,6 +3,11 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import { fireEvent, render, screen } from '@testing-library/react';
 import SkillMarkdownRenderer from '../SkillMarkdownRenderer';
 
+jest.mock('librechat-data-provider', () => ({
+  ...jest.requireActual('librechat-data-provider'),
+  apiBaseUrl: () => '/GenAI',
+}));
+
 function LocationProbe() {
   const location = useLocation();
 
@@ -77,5 +82,21 @@ describe('SkillMarkdownRenderer', () => {
     renderMarkdown('[unsafe](javascript:alert(1))');
 
     expect(screen.getByRole('link', { name: 'unsafe' })).toHaveAttribute('href', '');
+  });
+
+  it('prefixes LibreChat files and leaves links to other apps at the origin root', () => {
+    renderMarkdown(
+      '![chart](/images/chart.png) [file](/api/files/download/a) [other](/other-app/)',
+    );
+
+    expect(screen.getByRole('img', { name: 'chart' })).toHaveAttribute(
+      'src',
+      '/GenAI/images/chart.png',
+    );
+    expect(screen.getByRole('link', { name: 'file' })).toHaveAttribute(
+      'href',
+      '/GenAI/api/files/download/a',
+    );
+    expect(screen.getByRole('link', { name: 'other' })).toHaveAttribute('href', '/other-app/');
   });
 });

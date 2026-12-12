@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { OpenIDIcon, useToastContext } from '@librechat/client';
-import { ErrorTypes, registerPage } from 'librechat-data-provider';
+import { ErrorTypes, registerPage, resolveAppUrl } from 'librechat-data-provider';
 import { useOutletContext, useSearchParams, useLocation } from 'react-router-dom';
 import type { TLoginLayoutContext } from '~/common';
 import type { TranslationKeys } from '~/hooks';
@@ -98,7 +98,11 @@ function Login() {
             oauthPath="openid"
             Icon={() =>
               startupConfig.openidImageUrl ? (
-                <img src={startupConfig.openidImageUrl} alt="OpenID Logo" className="h-5 w-5" />
+                <img
+                  src={resolveAppUrl(startupConfig.openidImageUrl)}
+                  alt="OpenID Logo"
+                  className="h-5 w-5"
+                />
               ) : (
                 <OpenIDIcon />
               )

@@ -1,6 +1,6 @@
 import React, { memo, useMemo, useRef, useEffect } from 'react';
 import { strongDirection } from '@librechat/chat';
-import { PermissionTypes, Permissions, apiBaseUrl } from 'librechat-data-provider';
+import { PermissionTypes, Permissions, resolveAppUrl } from 'librechat-data-provider';
 import type { Element, ElementContent } from 'hast';
 import {
   handleDoubleClick,
@@ -142,7 +142,7 @@ export const a: React.ElementType = memo(function MarkdownAnchor({ href, childre
 
   if (!file_id || !filename) {
     return (
-      <a href={href} {...props}>
+      <a href={toAbsoluteFilePath(href)} {...props}>
         {children}
       </a>
     );
@@ -169,17 +169,12 @@ export const a: React.ElementType = memo(function MarkdownAnchor({ href, childre
   props.onClick = handleDownload;
   props.target = '_blank';
 
-  const domainServerBaseUrl = `${apiBaseUrl()}/api`;
+  const downloadPath = filepath?.startsWith('files/')
+    ? `/api/${filepath}`
+    : `/api/files/${filepath}`;
 
   return (
-    <a
-      href={
-        filepath?.startsWith('files/')
-          ? `${domainServerBaseUrl}/${filepath}`
-          : `${domainServerBaseUrl}/files/${filepath}`
-      }
-      {...props}
-    >
+    <a href={resolveAppUrl(downloadPath)} {...props}>
       {children}
     </a>
   );
@@ -292,8 +287,6 @@ export const img: React.ElementType = memo(function MarkdownImage({
   className,
   style,
 }: TImageProps) {
-  // Get the base URL from the API endpoints
-  const baseURL = apiBaseUrl();
   /** A model writing `![DTI](5_dti.png)` is naming a file its run produced,
    *  not a path the browser can fetch. Resolving the reference against the
    *  turn's attachments is what turns those into the chart instead of a
@@ -303,8 +296,8 @@ export const img: React.ElementType = memo(function MarkdownImage({
   const fixedSrc = useMemo(() => {
     if (!src) return src;
     const resolved = resolveInlineMedia(src, attachmentsByName)?.filepath ?? src;
-    return toAbsoluteFilePath(resolved, baseURL);
-  }, [src, baseURL, attachmentsByName]);
+    return toAbsoluteFilePath(resolved);
+  }, [src, attachmentsByName]);
 
   return <img src={fixedSrc} alt={alt} title={title} className={className} style={style} />;
 });
