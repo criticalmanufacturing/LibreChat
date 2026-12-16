@@ -17,7 +17,24 @@ const bootstrap = (() => {
   return script;
 })();
 
-const canvasFor = (stored: string | null, matching: string[]): string | undefined => {
+/** jsdom's `window.top` cannot be redefined, so the script runs against a window that
+ *  reports another top-level window when the page is meant to be embedded. */
+const runBootstrap = (embedded: boolean) => {
+  const host = embedded
+    ? new Proxy(window, {
+        get: (target, key) => (key === 'top' ? {} : Reflect.get(target, key)),
+        set: (target, key, value) => Reflect.set(target, key, value),
+      })
+    : window;
+
+  new Function('window', bootstrap)(host);
+};
+
+const canvasFor = (
+  stored: string | null,
+  matching: string[],
+  embedded = false,
+): string | undefined => {
   window.localStorage.clear();
   if (stored !== null) {
     window.localStorage.setItem('color-theme', stored);
@@ -26,7 +43,7 @@ const canvasFor = (stored: string | null, matching: string[]): string | undefine
     ({ matches: matching.includes(query) }) as MediaQueryList) as typeof window.matchMedia;
   document.head.querySelectorAll('style').forEach((node) => node.remove());
 
-  new Function(bootstrap)();
+  runBootstrap(embedded);
 
   return document.head
     .querySelector('style')
@@ -72,5 +89,27 @@ describe('loading canvas', () => {
     expect(canvasFor(null, [DARK_SCHEME])).toBe('#0d0d0d');
     expect(canvasFor(null, [DARK_SCHEME, MORE_CONTRAST])).toBe('#000000');
     expect(canvasFor('sepia', [DARK_SCHEME, MORE_CONTRAST])).toBe('#000000');
+  });
+
+  /** A host app sets the colour mode only after this document has loaded, so a canvas
+   *  painted from the guessed scheme would flash it behind the host's own surface. */
+  describe('when embedded in another app', () => {
+    it.each(['dark', 'light', 'system'])('leaves the %s canvas transparent', (stored) => {
+      expect(canvasFor(stored, [DARK_SCHEME], true)).toBe('transparent');
+    });
+
+    it('also clears the body behind the canvas until the app mounts', () => {
+      canvasFor('dark', [], true);
+
+      expect(document.head.querySelector('style')?.innerHTML).toContain(
+        'html:has(#loading-container) body { background-color: transparent !important; }',
+      );
+    });
+
+    it('keeps the body untouched outside an embedding', () => {
+      canvasFor('dark', [], false);
+
+      expect(document.head.querySelector('style')?.innerHTML).not.toContain(':has(');
+    });
   });
 });
