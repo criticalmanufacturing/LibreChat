@@ -81,6 +81,14 @@ describe('inferMimeType', () => {
     },
   );
 
+  it('normalizes the Windows Report Builder MIME type before checking upload policies', () => {
+    const mimeType = inferMimeType('report.rdl', 'application/rdl');
+    expect(mimeType).toBe('application/xml');
+    expect(baseFileConfig.checkType(mimeType)).toBe(true);
+    expect(baseFileConfig.checkType(mimeType, baseFileConfig.text.supportedMimeTypes)).toBe(true);
+    expect(baseFileConfig.checkType(mimeType, [/^application\/pdf$/])).toBe(false);
+  });
+
   it('preserves a reported browser MIME type for RDL files', () => {
     expect(inferMimeType('report.rdl', 'text/xml')).toBe('text/xml');
   });
